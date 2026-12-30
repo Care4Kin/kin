@@ -25,7 +25,7 @@ Caregiving for an elderly or dependent family member is usually coordinated info
 
 ## Deployment & Demo
 
-**Live Deployment:** TBD — migrating from Render to Vercel + Neon (see [Deployment](#deployment) below).
+**Live Deployment:** [https://kin-jisl.vercel.app/](https://kin-jisl.vercel.app/)
 
 ## Additional Project Links
 
