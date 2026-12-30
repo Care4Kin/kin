@@ -25,7 +25,7 @@ Caregiving for an elderly or dependent family member is usually coordinated info
 
 ## Deployment & Demo
 
-**Live Deployment:** [https://kin-frontend.onrender.com/](https://kin-frontend.onrender.com/)
+**Live Deployment:** TBD — migrating from Render to Vercel + Neon (see [Deployment](#deployment) below).
 
 ## Additional Project Links
 
@@ -75,7 +75,7 @@ Caregiving for an elderly or dependent family member is usually coordinated info
 - Git & GitHub
 - npm
 - pip / venv
-- Render (hosting) + GitHub Actions (scheduled digest trigger)
+- Vercel (hosting) + Neon (Postgres) + GitHub Actions (scheduled digest trigger)
 
 ## Project Structure (MVC)
 
@@ -192,11 +192,15 @@ frontend/src/
 
 ### Deployment
 
-Kin deploys to Render as two services, defined in `render.yaml`:
-- `kin-backend` — FastAPI app; each deploy runs `alembic upgrade head` before starting Uvicorn.
-- `kin-frontend` — the Vite build, served as a static site with an SPA rewrite rule.
+Kin deploys as two separate Vercel projects, backed by a Neon Postgres database:
+- **Backend** (root directory `backend/`) — the FastAPI app is wrapped as a single serverless function (`backend/api/index.py`) via `backend/vercel.json`. Run `alembic upgrade head` against the Neon connection string before (or as part of) each deploy — Vercel doesn't run a release-phase command like Render did, so migrations are a manual/CI step.
+- **Frontend** (root directory `frontend/`) — the Vite build, served with an SPA rewrite rule in `frontend/vercel.json`.
 
-A GitHub Actions workflow (`.github/workflows/caregiver-digest.yml`) calls the backend's internal digest endpoint on a daily cron; each caregiver's own `digest_frequency` preference decides whether they actually get an email that day.
+Each project needs its own env vars set in the Vercel dashboard (Project Settings → Environment Variables), mirroring what used to live in `render.yaml`:
+- Backend: `DATABASE_URL` (Neon pooled connection string), `SECRET_KEY`, `FRONTEND_URL`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `RESEND_API_KEY`, `GOOGLE_CLIENT_ID`, `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV`, `GROQ_API_KEY`, `INTERNAL_TASK_SECRET`
+- Frontend: `VITE_API_URL` (the backend project's Vercel URL), `VITE_GOOGLE_CLIENT_ID`
+
+A GitHub Actions workflow (`.github/workflows/caregiver-digest.yml`) calls the backend's internal digest endpoint on a daily cron; it reads the backend URL from the `KIN_BACKEND_URL` repo secret, so that just needs updating to the new Vercel URL — no workflow code changes needed.
 
 > Uploaded/generated content aside, note that Plaid and Groq features are inert (return 503/disabled responses) unless their respective API keys are configured — the app still runs fine without them.
 
