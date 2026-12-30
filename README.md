@@ -193,8 +193,8 @@ frontend/src/
 ### Deployment
 
 Kin deploys as two separate Vercel projects, backed by a Neon Postgres database:
-- **Backend** (root directory `backend/`) — the FastAPI app is wrapped as a single serverless function (`backend/api/index.py`) via `backend/vercel.json`. Run `alembic upgrade head` against the Neon connection string before (or as part of) each deploy — Vercel doesn't run a release-phase command like Render did, so migrations are a manual/CI step.
-- **Frontend** (root directory `frontend/`) — the Vite build, served with an SPA rewrite rule in `frontend/vercel.json`.
+- **Backend** (root directory `backend/`) — Vercel's native "FastAPI" framework preset auto-detects `app/main.py` and runs it as a serverless function, no custom `vercel.json` needed. Run `alembic upgrade head` against the Neon connection string before (or as part of) each deploy — Vercel doesn't run a release-phase command like Render did, so migrations are a manual/CI step.
+- **Frontend** (root directory `frontend/`) — the Vite build, served with an SPA rewrite rule in `frontend/vercel.json` (needed so client-side routes like `/login` don't 404 on refresh).
 
 Each project needs its own env vars set in the Vercel dashboard (Project Settings → Environment Variables), mirroring what used to live in `render.yaml`:
 - Backend: `DATABASE_URL` (Neon pooled connection string), `SECRET_KEY`, `FRONTEND_URL`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `RESEND_API_KEY`, `GOOGLE_CLIENT_ID`, `PLAID_CLIENT_ID`, `PLAID_SECRET`, `PLAID_ENV`, `GROQ_API_KEY`, `INTERNAL_TASK_SECRET`
